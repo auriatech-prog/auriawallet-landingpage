@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CurrencyCode, DailyChanges, ExchangeRates } from '../../types/wallet';
+import type { CurrencyCode, DailyChanges, ExchangeRates } from '../../types/wallet';
 import { formatARSDecimals } from '../../utils/formatters';
 import { CurrencyFlag } from '../ui/CurrencyFlag';
 

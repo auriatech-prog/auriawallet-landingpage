@@ -1,122 +1,107 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState, useCallback } from 'react';
+import { useExchangeRates } from './hooks/useExchangeRates';
+import type { CurrencyCode, PhoneScreen, ToastMessage } from './types/wallet';
+import { Navbar } from './components/layout/Navbar';
+import { HeroMarketSection } from './components/sections/HeroMarketSection';
+import { PhonePrototype } from './components/phone/PhonePrototype';
+import { CurrencySimulator } from './components/sections/CurrencySimulator';
+import { BentoFeatures } from './components/sections/BentoFeatures';
+import { ArchitectureSection } from './components/sections/ArchitectureSection';
+import { FooterCTA } from './components/layout/FooterCTA';
+import { SignupModal } from './components/ui/SignupModal';
+import { ToastContainer } from './components/ui/ToastContainer';
 
-function App() {
-  const [count, setCount] = useState(0)
+export function App() {
+  const { rates, dailyChanges, providerStatus, lastUpdated, flashState } = useExchangeRates();
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  // Estado sincronizado entre Hero Board, Simulador y Prototipo Smartphone
+  const [simFrom, setSimFrom] = useState<CurrencyCode>('USD');
+  const [simTo, setSimTo] = useState<CurrencyCode>('ARS');
+  const [phoneScreen, setPhoneScreen] = useState<PhoneScreen>('home');
+  const [tradeDirection, setTradeDirection] = useState<'comprar' | 'vender'>('comprar');
+
+  const showToast = useCallback((message: string, type: 'success' | 'info' = 'success') => {
+    const id = `${Date.now()}-${Math.random()}`;
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3600);
+  }, []);
+
+  const handleSelectCurrencyFromBoard = (currency: CurrencyCode) => {
+    setSimFrom(currency);
+    setSimTo(currency === 'ARS' ? 'USD' : 'ARS');
+
+    if (currency === 'EUR') {
+      setPhoneScreen('convert');
+    } else {
+      setTradeDirection('comprar');
+      setPhoneScreen('trade');
+    }
+
+    const simEl = document.getElementById('simulador');
+    if (simEl) {
+      simEl.scrollIntoView({ behavior: 'smooth' });
+    }
+    showToast(`Cotización ${currency} preseleccionada en el simulador`, 'success');
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-emeraldDeep text-white">
+      <ToastContainer toasts={toasts} />
 
-      <div className="ticks"></div>
+      <SignupModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSuccess={() =>
+          showToast(
+            '¡Bienvenido a Auria Wallet! Tus billeteras ARS, USD y EUR han sido activadas.',
+            'success'
+          )
+        }
+      />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <Navbar onOpenModal={() => setIsModalOpen(true)} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <main>
+        <HeroMarketSection
+          rates={rates}
+          dailyChanges={dailyChanges}
+          providerStatus={providerStatus}
+          lastUpdated={lastUpdated}
+          flashState={flashState}
+          onSelectCurrency={handleSelectCurrencyFromBoard}
+        />
+
+        <PhonePrototype
+          rates={rates}
+          activeScreen={phoneScreen}
+          onScreenChange={setPhoneScreen}
+          tradeDirection={tradeDirection}
+          onTradeDirectionChange={setTradeDirection}
+          onShowToast={showToast}
+        />
+
+        <CurrencySimulator
+          rates={rates}
+          fromCurrency={simFrom}
+          toCurrency={simTo}
+          onFromCurrencyChange={setSimFrom}
+          onToCurrencyChange={setSimTo}
+          onOpenModal={() => setIsModalOpen(true)}
+        />
+
+        <BentoFeatures rates={rates} />
+
+        <ArchitectureSection />
+      </main>
+
+      <FooterCTA onOpenModal={() => setIsModalOpen(true)} />
+    </div>
+  );
 }
 
-export default App
+export default App;

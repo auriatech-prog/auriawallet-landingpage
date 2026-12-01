@@ -1,4 +1,4 @@
-import { CurrencyCode } from '../../types/wallet';
+import type { CurrencyCode } from '../../types/wallet';
 
 interface CurrencyFlagProps {
   currency: CurrencyCode;

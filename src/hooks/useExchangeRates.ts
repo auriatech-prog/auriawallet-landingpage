@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { CurrencyCode, DailyChanges, ExchangeRates } from '../types/wallet';
+import type { CurrencyCode, DailyChanges, ExchangeRates } from '../types/wallet';
 
 const INITIAL_RATES: ExchangeRates = {
   USD_ARS: 1200.0,
@@ -81,7 +81,9 @@ export function useExchangeRates() {
   }, []);
 
   useEffect(() => {
-    fetchLiveMarketRates();
+    const initialFetch = window.setTimeout(() => {
+      void fetchLiveMarketRates();
+    }, 0);
 
     const interval = setInterval(() => {
       setRates((prev) => {
@@ -130,7 +132,10 @@ export function useExchangeRates() {
       );
     }, 3200);
 
-    return () => clearInterval(interval);
+    return () => {
+      window.clearTimeout(initialFetch);
+      clearInterval(interval);
+    };
   }, [fetchLiveMarketRates]);
 
   return { rates, dailyChanges, providerStatus, lastUpdated, flashState };

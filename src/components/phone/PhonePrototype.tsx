@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import {
+import type {
   ExchangeRates,
   PhoneScreen,
   ReceiptData,
@@ -565,4 +565,248 @@ export function PhonePrototype({
                             <CurrencyFlag currency="USD" size="sm" />
                             <span className="font-bold text-xs">USD</span>
                           </div>
-                          <div className="flex items-center gap-1"></div>
+                          <input
+                            type="number"
+                            min="0"
+                            step="10"
+                            value={tradeUsdInput}
+                            onChange={(event) => setTradeUsdInput(event.target.value)}
+                            className="w-28 bg-transparent text-right font-display font-bold text-base outline-none"
+                            aria-label="Monto en dólares"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mb-4">
+                        <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                          {tradeDirection === 'comprar' ? 'Pagás aproximadamente' : 'Recibís aproximadamente'}
+                        </label>
+                        <div className="bg-emeraldDeep/5 rounded-2xl p-3 flex items-center justify-between border border-emeraldDeep/10">
+                          <div className="flex items-center gap-2">
+                            <CurrencyFlag currency="ARS" size="sm" />
+                            <span className="font-bold text-xs">ARS</span>
+                          </div>
+                          <span className="font-display font-bold text-base">
+                            {formatARSDecimals(calculatedTradeArs)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={handleExecuteTrade}
+                        className="mt-auto w-full bg-limeAuria hover:bg-limeAuria/90 text-emeraldDeep font-display font-bold py-3.5 rounded-2xl transition active:scale-[0.98]"
+                      >
+                        Confirmar {tradeDirection}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* PANTALLA 3: CONVERTIR */}
+                  {activeScreen === 'convert' && (
+                    <div className="flex-1 flex flex-col">
+                      <div className="flex items-center gap-3 py-2 mb-4">
+                        <button
+                          onClick={() => onScreenChange('home')}
+                          className="w-7 h-7 rounded-full hover:bg-black/5 flex items-center justify-center font-bold"
+                        >
+                          ←
+                        </button>
+                        <h4 className="font-display font-bold text-base text-center flex-1 pr-7">
+                          Convertir
+                        </h4>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                          Cantidad a convertir
+                        </label>
+                        <div className="bg-white rounded-2xl p-3 flex items-center justify-between border border-black/5 shadow-sm">
+                          <div className="flex items-center gap-2">
+                            <CurrencyFlag currency="USD" size="sm" />
+                            <span className="font-bold text-xs">USD</span>
+                          </div>
+                          <input
+                            type="number"
+                            min="0"
+                            step="10"
+                            value={convertUsdInput}
+                            onChange={(event) => setConvertUsdInput(event.target.value)}
+                            className="w-28 bg-transparent text-right font-display font-bold text-base outline-none"
+                            aria-label="Monto a convertir"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex justify-center -my-1 relative z-10">
+                        <div className="w-9 h-9 rounded-full bg-emeraldDeep text-limeAuria flex items-center justify-center text-sm">
+                          ⇄
+                        </div>
+                      </div>
+
+                      <div className="mb-4">
+                        <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                          Recibís aproximadamente
+                        </label>
+                        <div className="bg-emeraldDeep/5 rounded-2xl p-3 flex items-center justify-between border border-emeraldDeep/10">
+                          <div className="flex items-center gap-2">
+                            <CurrencyFlag currency="EUR" size="sm" />
+                            <span className="font-bold text-xs">EUR</span>
+                          </div>
+                          <span className="font-display font-bold text-base">
+                            {formatEUR(calculatedConvertEur)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <p className="text-[10px] text-gray-500 text-center mb-4">
+                        Cotización sin comisiones: 1 USD = {rates.USD_EUR.toFixed(4)} EUR
+                      </p>
+
+                      <button
+                        onClick={handleExecuteConvert}
+                        className="mt-auto w-full bg-limeAuria hover:bg-limeAuria/90 text-emeraldDeep font-display font-bold py-3.5 rounded-2xl transition active:scale-[0.98]"
+                      >
+                        Confirmar conversión
+                      </button>
+                    </div>
+                  )}
+
+                  {/* PANTALLA 4: ACTIVIDAD */}
+                  {activeScreen === 'activity' && (
+                    <div className="flex-1 flex flex-col">
+                      <div className="flex items-center gap-3 py-2 mb-3">
+                        <button
+                          onClick={() => onScreenChange('home')}
+                          className="w-7 h-7 rounded-full hover:bg-black/5 flex items-center justify-center font-bold"
+                        >
+                          ←
+                        </button>
+                        <h4 className="font-display font-bold text-base text-center flex-1 pr-7">
+                          Actividad
+                        </h4>
+                      </div>
+
+                      <div className="flex gap-1.5 mb-3 overflow-x-auto">
+                        {([
+                          ['all', 'Todas'],
+                          ['compra', 'Compras'],
+                          ['venta', 'Ventas'],
+                          ['conversion', 'Conversiones'],
+                        ] as [ActivityFilter, string][]).map(([filter, label]) => (
+                          <button
+                            key={filter}
+                            onClick={() => setActivityFilter(filter)}
+                            className={`px-2.5 py-1.5 rounded-full text-[10px] whitespace-nowrap font-bold ${
+                              activityFilter === filter
+                                ? 'bg-emeraldDeep text-white'
+                                : 'bg-creamCard text-emeraldDeep'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="space-y-3">
+                        {(['Hoy', 'Ayer'] as const).map((group) => {
+                          const items = filteredActivities.filter((item) => item.group === group);
+                          if (!items.length) return null;
+
+                          return (
+                            <div key={group}>
+                              <p className="text-[10px] font-bold text-gray-500 mb-1.5">{group}</p>
+                              <div className="space-y-1.5">
+                                {items.map((item) => (
+                                  <button
+                                    key={item.id}
+                                    onClick={() => openStoredReceipt(item)}
+                                    className="w-full bg-white rounded-xl p-2.5 flex items-center justify-between border border-black/5 shadow-sm"
+                                  >
+                                    <div className="flex items-center gap-2.5">
+                                      <span className="w-8 h-8 rounded-full bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center font-bold">
+                                        {item.symbol}
+                                      </span>
+                                      <div className="text-left">
+                                        <p className="text-xs font-bold">{item.title}</p>
+                                        <p className="text-[10px] text-gray-500">
+                                          {item.subtitle} · {item.time}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <span className="text-xs font-bold">{item.amountLabel}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* PANTALLA 5: COMPROBANTE */}
+                  {activeScreen === 'receipt' && (
+                    <div className="flex-1 flex flex-col">
+                      <div className="flex items-center gap-3 py-2 mb-3">
+                        <button
+                          onClick={() => onScreenChange('activity')}
+                          className="w-7 h-7 rounded-full hover:bg-black/5 flex items-center justify-center font-bold"
+                        >
+                          ←
+                        </button>
+                        <h4 className="font-display font-bold text-base text-center flex-1 pr-7">
+                          Comprobante
+                        </h4>
+                      </div>
+
+                      <div className="bg-white rounded-2xl p-4 border border-black/5 shadow-sm">
+                        <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-limeAuria flex items-center justify-center text-emeraldDeep font-bold">
+                          ✓
+                        </div>
+                        <p className="text-center text-xs text-gray-500 mb-1">Operación completada</p>
+                        <h5 className="text-center font-display font-bold text-base mb-4">
+                          {receipt.operation}
+                        </h5>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between border-b border-black/5 pb-2">
+                            <span className="text-gray-500">Pagaste</span>
+                            <span className="font-bold">{receipt.paid}</span>
+                          </div>
+                          <div className="flex justify-between border-b border-black/5 pb-2">
+                            <span className="text-gray-500">Recibiste</span>
+                            <span className="font-bold">{receipt.received}</span>
+                          </div>
+                          <div className="flex justify-between border-b border-black/5 pb-2">
+                            <span className="text-gray-500">Cotización</span>
+                            <span className="font-bold">{receipt.rate}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-500">Fecha</span>
+                            <span className="font-bold">{receipt.date}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => onShowToast('Comprobante preparado para descargar', 'success')}
+                        className="mt-4 w-full bg-emeraldDeep text-white font-display font-bold py-3 rounded-2xl"
+                      >
+                        Descargar comprobante
+                      </button>
+                      <button
+                        onClick={() => onScreenChange('home')}
+                        className="mt-2 w-full bg-creamCard text-emeraldDeep font-bold py-3 rounded-2xl"
+                      >
+                        Volver al inicio
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
