@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import { AuriaLogo } from '../ui/AuriaLogo';
+import { AURIA_LOGIN_URL } from '../../constants';
 
-interface NavbarProps {
-  onOpenModal: () => void;
-}
-
-export function Navbar({ onOpenModal }: NavbarProps) {
+export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -39,15 +36,17 @@ export function Navbar({ onOpenModal }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-3">
-          <button
-            onClick={onOpenModal}
+          <a
+            href={AURIA_LOGIN_URL}
             className="px-4 sm:px-5 py-2.5 rounded-full bg-limeAuria hover:bg-limeHover text-emeraldDeep font-bold text-xs sm:text-sm transition shadow-lime-glow active:scale-95"
           >
             Crear cuenta gratis
-          </button>
+          </a>
           <button
             onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Menú"
+            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
             className="md:hidden p-2 rounded-xl bg-white/10 text-white hover:bg-white/15"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -58,7 +57,10 @@ export function Navbar({ onOpenModal }: NavbarProps) {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden bg-emeraldCard border-b border-white/10 px-6 py-4 space-y-3 text-sm font-medium">
+        <div
+          id="mobile-navigation"
+          className="md:hidden bg-emeraldCard border-b border-white/10 px-6 py-4 space-y-3 text-sm font-medium"
+        >
           <a
             href="#presentacion"
             onClick={() => setMobileOpen(false)}
@@ -78,7 +80,7 @@ export function Navbar({ onOpenModal }: NavbarProps) {
             onClick={() => setMobileOpen(false)}
             className="block py-2 text-emerald-100 hover:text-limeAuria"
           >
-            Simulador en Vivo
+            Simulador de Referencia
           </a>
           <a
             href="#beneficios"

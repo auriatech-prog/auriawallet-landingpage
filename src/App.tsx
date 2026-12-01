@@ -8,13 +8,11 @@ import { CurrencySimulator } from './components/sections/CurrencySimulator';
 import { BentoFeatures } from './components/sections/BentoFeatures';
 import { ArchitectureSection } from './components/sections/ArchitectureSection';
 import { FooterCTA } from './components/layout/FooterCTA';
-import { SignupModal } from './components/ui/SignupModal';
 import { ToastContainer } from './components/ui/ToastContainer';
 
 export function App() {
-  const { rates, dailyChanges, providerStatus, lastUpdated, flashState } = useExchangeRates();
+  const { rates, providerStatus, lastUpdated } = useExchangeRates();
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   // Estado sincronizado entre Hero Board, Simulador y Prototipo Smartphone
@@ -53,26 +51,13 @@ export function App() {
     <div className="min-h-screen bg-emeraldDeep text-white">
       <ToastContainer toasts={toasts} />
 
-      <SignupModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSuccess={() =>
-          showToast(
-            '¡Bienvenido a Auria Wallet! Tus billeteras ARS, USD y EUR han sido activadas.',
-            'success'
-          )
-        }
-      />
-
-      <Navbar onOpenModal={() => setIsModalOpen(true)} />
+      <Navbar />
 
       <main>
         <HeroMarketSection
           rates={rates}
-          dailyChanges={dailyChanges}
           providerStatus={providerStatus}
           lastUpdated={lastUpdated}
-          flashState={flashState}
           onSelectCurrency={handleSelectCurrencyFromBoard}
         />
 
@@ -87,11 +72,12 @@ export function App() {
 
         <CurrencySimulator
           rates={rates}
+          providerStatus={providerStatus}
+          lastUpdated={lastUpdated}
           fromCurrency={simFrom}
           toCurrency={simTo}
           onFromCurrencyChange={setSimFrom}
           onToCurrencyChange={setSimTo}
-          onOpenModal={() => setIsModalOpen(true)}
         />
 
         <BentoFeatures rates={rates} />
@@ -99,7 +85,7 @@ export function App() {
         <ArchitectureSection />
       </main>
 
-      <FooterCTA onOpenModal={() => setIsModalOpen(true)} />
+      <FooterCTA />
     </div>
   );
 }

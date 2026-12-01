@@ -13,14 +13,13 @@ export function BentoFeatures({ rates }: BentoFeaturesProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-14">
           <span className="inline-block px-3.5 py-1 rounded-full bg-limeAuria text-emeraldDeep font-bold text-xs uppercase tracking-wider mb-3">
-            Experiencia de Usuario
+            Recorrido de demostración
           </span>
           <h2 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight mb-4">
-            Todo lo que necesitás para manejar tus divisas
+            Una vista previa de la experiencia
           </h2>
           <p className="text-base text-emeraldDeep/70">
-            Diseñada desde cero para simplificar el día a día financiero de quienes exportan
-            servicios al mundo.
+            Explora las pantallas y los cálculos de referencia de este prototipo frontend.
           </p>
         </div>
 
@@ -32,12 +31,11 @@ export function BentoFeatures({ rates }: BentoFeaturesProps) {
                 ◈
               </div>
               <h3 className="font-display font-bold text-2xl mb-3">
-                Saldo consolidado y billeteras independientes
+                Saldos de ejemplo en tres monedas
               </h3>
               <p className="text-sm sm:text-base text-emeraldDeep/75 leading-relaxed mb-6">
-                Visualizá tu patrimonio total consolidado al instante o ingresá individualmente a
-                tus cuentas en Pesos Argentinos, Dólares y Euros con creación automática desde el
-                registro.
+                Los saldos que aparecen aquí son datos ilustrativos guardados solo en el estado de
+                la página. No representan cuentas ni fondos reales.
               </p>
             </div>
             <div className="grid grid-cols-3 gap-3 bg-white p-4 rounded-2xl border border-emeraldDeep/5">
@@ -65,12 +63,12 @@ export function BentoFeatures({ rates }: BentoFeaturesProps) {
               </div>
               <h3 className="font-display font-bold text-2xl mb-3">Conversión cruzada directa</h3>
               <p className="text-sm sm:text-base text-emerald-100/80 leading-relaxed">
-                Pasá de USD a EUR o de EUR a ARS sin tener que triangular manualmente ni perder
-                dinero en spreads abusivos.
+                Compara conversiones aproximadas entre monedas usando tipos de cambio públicos.
+                Este cálculo no es una cotización de compra o venta.
               </p>
             </div>
             <div className="mt-6 bg-emeraldCard border border-white/10 rounded-2xl p-4 flex items-center justify-between">
-              <span className="text-xs font-semibold text-emerald-200">USD → EUR Instantáneo</span>
+              <span className="text-xs font-semibold text-emerald-200">USD → EUR · Referencia</span>
               <span className="px-3 py-1 rounded-full bg-limeAuria text-emeraldDeep font-bold text-xs">
                 1 USD ={' '}
                 {rates.USD_EUR.toLocaleString('es-AR', {
@@ -92,8 +90,8 @@ export function BentoFeatures({ rates }: BentoFeaturesProps) {
                 Actividad filtrable y comprobantes
               </h3>
               <p className="text-sm sm:text-base text-emeraldDeep/75 leading-relaxed">
-                Auditá cada compra, venta o conversión con filtros inteligentes. Descargá el ticket
-                oficial en PDF o envialo por correo vía AWS SES en un clic.
+                Revisa una lista de operaciones precargadas y comprobantes ficticios. No se genera
+                PDF ni se envían correos.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -116,24 +114,23 @@ export function BentoFeatures({ rates }: BentoFeaturesProps) {
           <div className="md:col-span-7 bg-limeAuria rounded-3xl p-8 text-emeraldDeep flex flex-col justify-between">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emeraldDeep text-limeAuria text-xs font-bold mb-5">
-                <span>✦</span> Potenciado por Gemini AI
+                <span>ℹ</span> Alcance del prototipo
               </div>
               <h3 className="font-display font-bold text-2xl sm:text-3xl mb-3">
-                Asistente Financiero Inteligente
+                Sin backend ni servicios financieros
               </h3>
               <p className="text-sm sm:text-base text-emeraldDeep/85 leading-relaxed max-w-xl">
-                Recibí análisis contextuales sobre tus movimientos, resúmenes mensuales para tu
-                contabilidad freelance y alertas de tipo de cambio con arquitectura de degradación
-                controlada para disponibilidad continua.
+                Esta versión es una landing page con interacciones locales. No incluye inicio de
+                sesión, base de datos, procesamiento de pagos, asesoría financiera ni certificaciones
+                de seguridad bancaria.
               </p>
             </div>
             <div className="mt-6 bg-white/85 backdrop-blur rounded-2xl p-4 border border-emeraldDeep/10 flex items-start gap-3">
               <span className="w-8 h-8 rounded-xl bg-emeraldDeep text-limeAuria flex items-center justify-center font-bold shrink-0 text-sm">
-                AI
+                !
               </span>
               <p className="text-xs sm:text-sm text-emeraldDeep font-medium">
-                “Lucía, este mes convertiste US$ 450 a EUR ahorrando un 3.2% respecto al promedio de
-                mercado. ¿Querés exportar el resumen fiscal?”
+                No ingreses contraseñas, información personal ni datos financieros en esta demo.
               </p>
             </div>
           </div>

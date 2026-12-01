@@ -1,32 +1,79 @@
-# React + TypeScript + Vite
+# Auria Wallet — Sitio de presentación
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Landing page interactiva que presenta el concepto de Auria Wallet y permite explorar una interfaz demostrativa para ARS, USD y EUR.
 
-Currently, two official plugins are available:
+> **Alcance:** este proyecto es un prototipo frontend. Los saldos, movimientos y comprobantes son ficticios y se mantienen únicamente en el estado de la página. No crea cuentas, no procesa pagos ni mueve dinero. Las cotizaciones son valores públicos de referencia; pueden retrasarse y no constituyen una oferta financiera.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Enlaces
 
-## React Compiler
+- **Sitio desplegado:** _Pendiente del despliegue en Vercel._
+- **URL para completar después del despliegue:** reemplaza el marcador cuando Vercel asigne el dominio:
+  `https://TU-PROYECTO.vercel.app`
+- **Acceso oficial de Auria Wallet:** [Iniciar sesión](https://auriawallet-frontend.vercel.app/login)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Funcionalidades de la demo
 
-## Expanding the Oxlint configuration
+- Presentación adaptable a dispositivos móviles y escritorio.
+- Simulador de conversión entre ARS, USD y EUR.
+- Tipos de cambio consultados desde servicios públicos, con proveedor alternativo.
+- Prototipo de pantallas con información de ejemplo; no se conecta a cuentas ni a una base de datos.
+- Cabeceras de seguridad HTTP configuradas para el despliegue en Vercel mediante `vercel.json`.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Tecnologías
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Oxlint
+- Vercel
+
+## Requisitos
+
+- Node.js 22.12 o superior (también es compatible con Node.js 20.19 o superior).
+- npm.
+
+## Desarrollo local
+
+```bash
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Comprobaciones antes de desplegar
+
+```bash
+npm run lint
+npm run build
+npm run preview
+```
+
+`npm run build` genera los archivos estáticos en `dist/`. `npm run preview` permite comprobar localmente esa compilación.
+
+## Despliegue en Vercel
+
+1. Importa el repositorio en Vercel.
+2. Usa la carpeta raíz del proyecto como **Root Directory**.
+3. Selecciona **Vite** como framework si Vercel no lo detecta automáticamente.
+4. Usa `npm run build` como comando de compilación y `dist` como directorio de salida.
+5. No se requieren variables de entorno para esta demo.
+6. Después del despliegue, copia la URL asignada por Vercel en la sección **Enlaces** de este README.
+
+## Seguridad y privacidad
+
+- No ingreses contraseñas, información personal ni datos financieros en esta demostración.
+- El proyecto no implementa autenticación, backend, persistencia de saldos ni procesamiento de operaciones.
+- Las cotizaciones se solicitan directamente al navegador desde proveedores públicos; no se usan claves privadas.
+- `vercel.json` establece una política CSP y cabeceras para reducir riesgos de contenido externo, sniffing y framing.
+- Si se agregan nuevos proveedores, fuentes, integraciones o scripts, revisa y actualiza la política CSP antes del despliegue.
+
+## Estructura principal
+
+```text
+src/
+  components/   Componentes de la landing y de la interfaz demostrativa
+  hooks/        Consulta de cotizaciones
+  types/        Tipos de TypeScript
+  utils/        Formateo de importes
+vercel.json     Cabeceras HTTP para Vercel
+```

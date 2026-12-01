@@ -1,142 +1,116 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { CurrencyCode, DailyChanges, ExchangeRates } from '../types/wallet';
+import type { ExchangeRates } from '../types/wallet';
 
 const INITIAL_RATES: ExchangeRates = {
-  USD_ARS: 1200.0,
+  USD_ARS: 1200,
   USD_EUR: 0.8571,
-  EUR_ARS: 1400.0,
+  EUR_ARS: 1400,
   EUR_USD: 1.1667,
-  ARS_USD: 1 / 1200.0,
-  ARS_EUR: 1 / 1400.0,
+  ARS_USD: 1 / 1200,
+  ARS_EUR: 1 / 1400,
 };
+
+const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
+
+function readPositiveRate(data: unknown, currency: string): number | undefined {
+  if (typeof data !== 'object' || data === null || !('rates' in data)) return undefined;
+  const rates = data.rates;
+  if (typeof rates !== 'object' || rates === null) return undefined;
+
+  const value = Reflect.get(rates, currency);
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
+    ? value
+    : undefined;
+}
+
+function getUpdateTime() {
+  return new Date().toLocaleString('es-AR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+}
 
 export function useExchangeRates() {
   const [rates, setRates] = useState<ExchangeRates>(INITIAL_RATES);
-  const [dailyChanges, setDailyChanges] = useState<DailyChanges>({
-    USD: 0.42,
-    EUR: 0.18,
-    ARS: -0.41,
-  });
-  const [providerStatus, setProviderStatus] = useState<string>(
-    'ExchangeRate-API · Respaldo Frankfurter activo'
-  );
-  const [lastUpdated, setLastUpdated] = useState<string>('Sincronizado');
-  const [flashState, setFlashState] = useState<Record<CurrencyCode, 'up' | 'down' | null>>({
-    USD: null,
-    EUR: null,
-    ARS: null,
-  });
+  const [providerStatus, setProviderStatus] = useState('Datos de demostración');
+  const [lastUpdated, setLastUpdated] = useState('Sin consulta');
 
-  const fetchLiveMarketRates = useCallback(async () => {
+  const fetchLiveMarketRates = useCallback(async (signal: AbortSignal) => {
     try {
-      const res = await fetch('https://open.er-api.com/v6/latest/USD');
-      if (!res.ok) throw new Error('Primary API timeout');
-      const data = await res.json();
+      const response = await fetch('https://open.er-api.com/v6/latest/USD', { signal });
+      if (!response.ok) throw new Error('No se pudo consultar el proveedor principal.');
 
-      if (data?.rates?.EUR) {
-        const usdEur = Number(data.rates.EUR.toFixed(4));
-        const eurUsd = Number((1 / usdEur).toFixed(4));
-        const usdArs =
-          data.rates.ARS && data.rates.ARS > 900 ? Number(data.rates.ARS.toFixed(2)) : 1200.0;
-        const eurArs = Number((usdArs * eurUsd).toFixed(2));
+      const data: unknown = await response.json();
+      const usdEur = readPositiveRate(data, 'EUR');
+      const usdArs = readPositiveRate(data, 'ARS');
+      if (!usdEur || !usdArs) {
+        throw new Error('El proveedor principal devolvió cotizaciones inválidas.');
+      }
 
-        setRates({
-          USD_ARS: usdArs,
-          USD_EUR: usdEur,
-          EUR_ARS: eurArs,
-          EUR_USD: eurUsd,
-          ARS_USD: 1 / usdArs,
-          ARS_EUR: 1 / eurArs,
-        });
-        setProviderStatus('ExchangeRate-API • Live');
-      }
-    } catch {
-      try {
-        const fbRes = await fetch('https://api.frankfurter.app/latest?from=USD&to=EUR');
-        if (fbRes.ok) {
-          const fbData = await fbRes.json();
-          if (fbData?.rates?.EUR) {
-            const usdEur = Number(fbData.rates.EUR.toFixed(4));
-            const eurUsd = Number((1 / usdEur).toFixed(4));
-            setRates((prev) => {
-              const eurArs = Number((prev.USD_ARS * eurUsd).toFixed(2));
-              return {
-                ...prev,
-                USD_EUR: usdEur,
-                EUR_USD: eurUsd,
-                EUR_ARS: eurArs,
-                ARS_EUR: 1 / eurArs,
-              };
-            });
-            setProviderStatus('Fallback: Frankfurter');
-          }
-        }
-      } catch {
-        setProviderStatus('Caché TTL Activa');
-      }
+      const eurUsd = 1 / usdEur;
+      const eurArs = usdArs / usdEur;
+      setRates({
+        USD_ARS: usdArs,
+        USD_EUR: usdEur,
+        EUR_ARS: eurArs,
+        EUR_USD: eurUsd,
+        ARS_USD: 1 / usdArs,
+        ARS_EUR: 1 / eurArs,
+      });
+      setProviderStatus('ExchangeRate-API · referencia');
+      setLastUpdated(getUpdateTime());
+      return;
+    } catch (error) {
+      if (signal.aborted) return;
+      console.warn('No fue posible consultar ExchangeRate-API; se probará Frankfurter.', error);
     }
-    setLastUpdated(
-      new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-    );
+
+    try {
+      const response = await fetch(
+        'https://api.frankfurter.app/latest?from=USD&to=EUR',
+        { signal }
+      );
+      if (!response.ok) throw new Error('No se pudo consultar Frankfurter.');
+
+      const data: unknown = await response.json();
+      const usdEur = readPositiveRate(data, 'EUR');
+      if (!usdEur) throw new Error('Frankfurter devolvió una cotización inválida.');
+
+      setRates((previous) => {
+        const eurUsd = 1 / usdEur;
+        const eurArs = previous.USD_ARS * eurUsd;
+        return {
+          ...previous,
+          USD_EUR: usdEur,
+          EUR_USD: eurUsd,
+          EUR_ARS: eurArs,
+          ARS_EUR: 1 / eurArs,
+        };
+      });
+      setProviderStatus('Frankfurter · ARS referencial');
+      setLastUpdated(getUpdateTime());
+    } catch (error) {
+      if (signal.aborted) return;
+      console.warn('No fue posible consultar Frankfurter; se mantienen datos de demostración.', error);
+      setProviderStatus('Sin conexión · cotizaciones sin actualizar');
+    }
   }, []);
 
   useEffect(() => {
+    const controller = new AbortController();
     const initialFetch = window.setTimeout(() => {
-      void fetchLiveMarketRates();
+      void fetchLiveMarketRates(controller.signal);
     }, 0);
-
-    const interval = setInterval(() => {
-      setRates((prev) => {
-        const deltaUSD = (Math.random() - 0.48) * 1.4;
-        const nextUsdArs = Math.max(1150, Number((prev.USD_ARS + deltaUSD).toFixed(2)));
-
-        const deltaEUR = (Math.random() - 0.48) * 0.0006;
-        const nextEurUsd = Math.max(1.05, Number((prev.EUR_USD + deltaEUR).toFixed(4)));
-        const nextUsdEur = Number((1 / nextEurUsd).toFixed(4));
-        const nextEurArs = Number((nextUsdArs * nextEurUsd).toFixed(2));
-
-        setDailyChanges((dc) => {
-          const nextUsdPct = Number((dc.USD + (deltaUSD > 0 ? 0.02 : -0.02)).toFixed(2));
-          const nextEurPct = Number((dc.EUR + (deltaEUR > 0 ? 0.02 : -0.02)).toFixed(2));
-          return {
-            USD: nextUsdPct,
-            EUR: nextEurPct,
-            ARS: Number((-nextUsdPct).toFixed(2)),
-          };
-        });
-
-        setFlashState({
-          USD: nextUsdArs >= prev.USD_ARS ? 'up' : 'down',
-          EUR: nextEurArs >= prev.EUR_ARS ? 'up' : 'down',
-          ARS: nextUsdArs < prev.USD_ARS ? 'up' : 'down',
-        });
-
-        setTimeout(() => setFlashState({ USD: null, EUR: null, ARS: null }), 850);
-
-        return {
-          USD_ARS: nextUsdArs,
-          USD_EUR: nextUsdEur,
-          EUR_ARS: nextEurArs,
-          EUR_USD: nextEurUsd,
-          ARS_USD: 1 / nextUsdArs,
-          ARS_EUR: 1 / nextEurArs,
-        };
-      });
-
-      setLastUpdated(
-        new Date().toLocaleTimeString('es-AR', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        })
-      );
-    }, 3200);
+    const interval = window.setInterval(() => {
+      void fetchLiveMarketRates(controller.signal);
+    }, REFRESH_INTERVAL_MS);
 
     return () => {
       window.clearTimeout(initialFetch);
-      clearInterval(interval);
+      window.clearInterval(interval);
+      controller.abort();
     };
   }, [fetchLiveMarketRates]);
 
-  return { rates, dailyChanges, providerStatus, lastUpdated, flashState };
+  return { rates, providerStatus, lastUpdated };
 }

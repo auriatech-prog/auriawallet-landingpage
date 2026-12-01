@@ -9,12 +9,6 @@ export interface ExchangeRates {
   ARS_EUR: number;
 }
 
-export interface DailyChanges {
-  USD: number;
-  EUR: number;
-  ARS: number;
-}
-
 export interface WalletBalances {
   ARS: number;
   USD: number;
